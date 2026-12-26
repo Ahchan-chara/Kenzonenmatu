@@ -1,0 +1,488 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>年末大掃除！運命のルーレット</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap');
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: 'Zen Maru Gothic', sans-serif;
+    background: #fff7e9;
+    color: #493a32;
+    text-align: center;
+    overflow-x: hidden;
+}
+
+header {
+    background: #e95d46;
+    color: white;
+    padding: 18px 12px;
+    font-weight: 900;
+    font-size: 22px;
+    letter-spacing: 2px;
+    box-shadow: 0 4px 0 #d94b38;
+}
+
+.container {
+    width: 92%;
+    max-width: 650px;
+    margin: 30px auto;
+}
+
+h1 {
+    font-size: clamp(25px, 6vw, 36px);
+    margin-bottom: 8px;
+    font-weight: 900;
+}
+
+.subtitle {
+    color: #8b7768;
+    font-size: 14px;
+    margin-bottom: 25px;
+}
+
+.badge {
+    display: inline-block;
+    background: #ffdf83;
+    color: #8d5424;
+    border-radius: 30px;
+    padding: 7px 18px;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.wheel-area {
+    position: relative;
+    width: min(82vw, 390px);
+    margin: 30px auto 25px;
+}
+
+.pointer {
+    position: absolute;
+    z-index: 3;
+    top: -13px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 19px solid transparent;
+    border-right: 19px solid transparent;
+    border-top: 38px solid #493a32;
+    filter: drop-shadow(0 3px 2px #0003);
+}
+
+.wheel-frame {
+    border: 9px solid #fff;
+    border-radius: 50%;
+    box-shadow: 0 8px 0 #e6cbb0, 0 12px 25px #0002;
+    background: white;
+    overflow: hidden;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 50%;
+    transform: rotate(0deg);
+}
+
+.center-decoration {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 62px;
+    height: 62px;
+    background: #fff;
+    border: 5px solid #e95d46;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 25px;
+    z-index: 2;
+    box-shadow: 0 2px 5px #0002;
+    pointer-events: none;
+}
+
+button {
+    font-family: inherit;
+    border: none;
+    cursor: pointer;
+    font-weight: 900;
+}
+
+.spin-button {
+    background: #e95d46;
+    color: white;
+    font-size: 23px;
+    padding: 17px 55px;
+    border-radius: 50px;
+    box-shadow: 0 6px 0 #bd4232;
+    transition: .15s;
+}
+
+.spin-button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 9px 0 #bd4232;
+}
+
+.spin-button:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 #bd4232;
+}
+
+.spin-button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.result {
+    margin-top: 28px;
+    background: white;
+    border: 3px dashed #e9c9a5;
+    border-radius: 22px;
+    padding: 23px 15px;
+    min-height: 145px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.result-label {
+    font-size: 13px;
+    color: #a18b79;
+    font-weight: bold;
+}
+
+.result-title {
+    font-size: clamp(21px, 5vw, 28px);
+    font-weight: 900;
+    margin: 10px 0;
+    color: #e95d46;
+}
+
+.result-message {
+    font-size: 14px;
+    color: #887466;
+}
+
+.result.pop {
+    animation: pop .45s ease;
+}
+
+@keyframes pop {
+    0% { transform: scale(.92); }
+    60% { transform: scale(1.04); }
+    100% { transform: scale(1); }
+}
+
+.probability {
+    margin-top: 28px;
+    background: #fff;
+    border-radius: 18px;
+    padding: 20px;
+    text-align: left;
+}
+
+.probability h3 {
+    text-align: center;
+    margin: 0 0 17px;
+}
+
+.prob-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 14px;
+    margin: 12px 0 6px;
+    font-weight: bold;
+}
+
+.bar {
+    height: 10px;
+    background: #f1e8dc;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.bar-fill {
+    height: 100%;
+    border-radius: 20px;
+}
+
+.red { background: #e95d46; width: 70%; }
+.yellow { background: #f4bc55; width: 20%; }
+.blue { background: #72b9c8; width: 10%; }
+
+footer {
+    padding: 25px 10px;
+    color: #ad9885;
+    font-size: 12px;
+}
+
+@media (max-width: 400px) {
+    .spin-button {
+        padding: 15px 40px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    🧹 年末大掃除大作戦 🧹
+</header>
+
+<main class="container">
+
+    <div class="badge">🎍 2026 → 2027 年末特別企画</div>
+
+    <h1>今年の汚れ、誰が落とす？</h1>
+
+    <p class="subtitle">
+        運命はルーレット次第。逃げることはできません。
+    </p>
+
+    <div class="wheel-area">
+        <div class="pointer"></div>
+
+        <div class="wheel-frame">
+            <canvas id="wheel" width="520" height="520"></canvas>
+        </div>
+
+        <div class="center-decoration">🧹</div>
+    </div>
+
+    <button class="spin-button" id="spinButton" onclick="spin()">
+        🎰 運命を決める！！
+    </button>
+
+    <div class="result" id="result">
+        <div class="result-label">YOUR DESTINY...</div>
+        <div class="result-title">誰が掃除する？</div>
+        <div class="result-message">
+            ボタンを押して運命を決めよう！
+        </div>
+    </div>
+
+    <section class="probability">
+        <h3>📊 恐怖の当選確率</h3>
+
+        <div class="prob-row">
+            <span>🛁 お風呂場の排水口</span>
+            <span>70%</span>
+        </div>
+        <div class="bar">
+            <div class="bar-fill red"></div>
+        </div>
+
+        <div class="prob-row">
+            <span>🌿 ベランダの掃除</span>
+            <span>20%</span>
+        </div>
+        <div class="bar">
+            <div class="bar-fill yellow"></div>
+        </div>
+
+        <div class="prob-row">
+            <span>🪟 窓掃除</span>
+            <span>10%</span>
+        </div>
+        <div class="bar">
+            <div class="bar-fill blue"></div>
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    © 年末大掃除実行委員会 ｜ 当選したら潔く掃除しましょう。
+</footer>
+
+<script>
+const canvas = document.getElementById("wheel");
+const ctx = canvas.getContext("2d");
+
+const button = document.getElementById("spinButton");
+const result = document.getElementById("result");
+
+const tasks = [
+    {
+        name: "🛁 排水口の掃除",
+        probability: 70,
+        color: "#e95d46",
+        message: "残念！！大当たり！！今年最大の試練です。",
+        center: 36
+    },
+    {
+        name: "🌿 ベランダの掃除",
+        probability: 20,
+        color: "#f4bc55",
+        message: "まあまあの当たり！外の空気を吸って頑張ろう！",
+        center: 198
+    },
+    {
+        name: "🪟 窓掃除",
+        probability: 10,
+        color: "#72b9c8",
+        message: "神引き！！今年の運を使い果たしたかも！",
+        center: 252
+    }
+];
+
+let spinning = false;
+let currentRotation = 0;
+
+// ルーレットを描画
+function drawWheel() {
+    const cx = 260;
+    const cy = 260;
+    const radius = 255;
+
+    let startAngle = -Math.PI / 2;
+
+    tasks.forEach(task => {
+        const angle = (task.probability / 100) * Math.PI * 2;
+        const endAngle = startAngle + angle;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, radius, startAngle, endAngle);
+        ctx.closePath();
+
+        ctx.fillStyle = task.color;
+        ctx.fill();
+
+        ctx.strokeStyle = "#fff";
+        ctx.lineWidth = 5;
+        ctx.stroke();
+
+        // セクター内に文字を配置
+        ctx.save();
+
+        const middleAngle = startAngle + angle / 2;
+
+        ctx.translate(
+            cx + Math.cos(middleAngle) * radius * 0.61,
+            cy + Math.sin(middleAngle) * radius * 0.61
+        );
+
+        ctx.rotate(middleAngle + Math.PI / 2);
+
+        ctx.fillStyle = "#fff";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = "bold 23px sans-serif";
+
+        if (task.probability === 70) {
+            ctx.fillText("排水口", 0, -12);
+            ctx.fillText("70%", 0, 20);
+        } else if (task.probability === 20) {
+            ctx.font = "bold 20px sans-serif";
+            ctx.fillText("ベランダ", 0, -10);
+            ctx.fillText("20%", 0, 18);
+        } else {
+            ctx.font = "bold 19px sans-serif";
+            ctx.fillText("窓掃除", 0, -8);
+            ctx.fillText("10%", 0, 20);
+        }
+
+        ctx.restore();
+
+        startAngle = endAngle;
+    });
+}
+
+drawWheel();
+
+// 確率に基づいて当選タスクを選択
+function selectTask() {
+    const random = Math.random() * 100;
+
+    if (random < 70) {
+        return tasks[0];
+    } else if (random < 90) {
+        return tasks[1];
+    } else {
+        return tasks[2];
+    }
+}
+
+// ルーレットを回す
+function spin() {
+    if (spinning) return;
+
+    spinning = true;
+    button.disabled = true;
+    button.textContent = "🌀 運命を選択中...";
+
+    result.classList.remove("pop");
+
+    const selectedTask = selectTask();
+
+    // 選ばれた区画の中心を上の矢印に合わせる
+    const targetRotation =
+        (270 - selectedTask.center + 360) % 360;
+
+    const extraSpins = 360 * 6;
+
+    const finalRotation =
+        currentRotation +
+        extraSpins +
+        ((targetRotation - (currentRotation % 360) + 360) % 360);
+
+    const wheel = document.getElementById("wheel");
+
+    wheel.style.transition = "transform 5s cubic-bezier(0.12, 0.65, 0.15, 1)";
+    wheel.style.transform = `rotate(${finalRotation}deg)`;
+
+    currentRotation = finalRotation;
+
+    setTimeout(() => {
+        showResult(selectedTask);
+
+        spinning = false;
+        button.disabled = false;
+        button.textContent = "🔁 もう一度回す！！";
+    }, 5200);
+}
+
+// 結果を表示
+function showResult(task) {
+    result.innerHTML = `
+        <div class="result-label">🎉 YOUR DESTINY IS...</div>
+        <div class="result-title">${task.name}</div>
+        <div class="result-message">${task.message}</div>
+    `;
+
+    result.classList.remove("pop");
+    void result.offsetWidth;
+    result.classList.add("pop");
+
+    // 紙吹雪風の演出
+    if (task.probability === 10) {
+        result.style.borderColor = "#72b9c8";
+    } else if (task.probability === 20) {
+        result.style.borderColor = "#f4bc55";
+    } else {
+        result.style.borderColor = "#e95d46";
+    }
+}
+</script>
+
+</body>
+</html>
